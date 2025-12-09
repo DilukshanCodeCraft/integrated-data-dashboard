@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated Data Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .auth-section {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .weather-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .weather-item h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .weather-item p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .temp {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .article-list {
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .article-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .article-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .article-item p {
+            color: #666;
+            font-size: 0.95em;
+            margin: 5px 0;
+        }
+
+        .article-source {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .article-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .article-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .records-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .records-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .records-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .records-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-partial {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-alert {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .success-alert {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-name {
+            color: #333;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [authenticated, setAuthenticated] = useState(false);
+            const [user, setUser] = useState(null);
+            const [token, setToken] = useState(null);
+            const [apiKey, setApiKey] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [data, setData] = useState(null);
+            const [records, setRecords] = useState([]);
+            const [error, setError] = useState(null);
+            const [success, setSuccess] = useState(null);
+            const [city, setCity] = useState('London');
+            const [country, setCountry] = useState('us');
+            const [category, setCategory] = useState('general');
+
+            // Check URL for token (from OAuth callback)
+            useEffect(() => {
+                const params = new URLSearchParams(window.location.search);
+                const tokenParam = params.get('token');
+                const userParam = params.get('user');
+
+                if (tokenParam && userParam) {
+                    setToken(tokenParam);
+                    setUser(JSON.parse(decodeURIComponent(userParam)));
+                    setAuthenticated(true);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    loadRecords(tokenParam);
+                }
+
+                // Load API key from localStorage
+                const savedApiKey = localStorage.getItem('apiKey');
+                if (savedApiKey) {
+                    setApiKey(savedApiKey);
+                }
+            }, []);
+
+            const submitData = async () => {
+                setLoading(true);
+                setError(null);
+                setSuccess(null);
+
+                try {
+                    const headers = token
+                        ? { 'Authorization': `Bearer ${token}` }
+                        : { 'x-api-key': apiKey };
+
+                    const response = await fetch('http://localhost:3000/api/submit', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...headers
+                        },
+                        body: JSON.stringify({ city, country, category })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    setSuccess(`Data aggregated successfully! Processing time: ${result.data.processingTime}ms`);
+                    setData(result.data);
+                    loadRecords();
+                } catch (err) {
+                    setError(`Failed to submit data: ${err.message}`);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const loadRecords = async (useToken = null) => {
+                try {
+                    const headers = useToken
+                        ? { 'Authorization': `Bearer ${useToken}` }
+                        : token
+                        ? { 'Authorization': `Bearer ${token}` }
+                        : { 'x-api-key': apiKey };
+
+                    const response = await fetch('http://localhost:3000/api/records', {
+                        headers
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to load records');
+                    }
+
+                    const result = await response.json();
+                    setRecords(result.data || []);
+                } catch (err) {
+                    setError(`Failed to load records: ${err.message}`);
+                }
+            };
+
+            const handleLogout = () => {
+                setAuthenticated(false);
+                setUser(null);
+                setToken(null);
+                setData(null);
+                setRecords([]);
+            };
+
+            const handleApiKeySubmit = () => {
+                if (apiKey) {
+                    localStorage.setItem('apiKey', apiKey);
+                    setSuccess('API Key saved. You can now make requests.');
+                    loadRecords();
+                } else {
+                    setError('Please enter an API Key');
+                }
+            };
+
+            return (
+                <div className="container">
+                    <header>
+                        <h1>📊 Integrated Data Dashboard</h1>
+                        <p>Real-time aggregation from COVID-19, Weather, and News APIs</p>
+                    </header>
+
+                    {!authenticated && !apiKey ? (
+                        <div className="auth-section">
+                            <h2>Authentication Required</h2>
+                            <p style={{ marginBottom: '20px', color: '#666' }}>
+                                Choose your authentication method to proceed
+                            </p>
+
+                            <div style={{ marginBottom: '30px' }}>
+                                <h3 style={{ marginBottom: '15px', color: '#333' }}>OAuth 2.0 Login</h3>
+                                <a href="http://localhost:3000/auth/google">
+                                    <button className="btn-primary">
+                                        🔐 Login with Google
+                                    </button>
+                                </a>
+                            </div>
+
+                            <div style={{ borderTop: '2px solid #eee', paddingTop: '30px' }}>
+                                <h3 style={{ marginBottom: '15px', color: '#333' }}>API Key Authentication</h3>
+                                <div style={{ maxWidth: '400px', margin: '0 auto' }}>
+                                    <input
+                                        type="text"
+                                        placeholder="Enter your API Key"
+                                        value={apiKey || ''}
+                                        onChange={(e) => setApiKey(e.target.value)}
+                                    />
+                                    <button
+                                        className="btn-primary"
+                                        style={{ marginTop: '10px' }}
+                                        onClick={handleApiKeySubmit}
+                                    >
+                                        Use API Key
+                                    </button>
+                                </div>
+                                <p style={{ marginTop: '10px', color: '#666', fontSize: '0.9em' }}>
+                                    Default API Key: integrated_dashboard_api_key_2024
+                                </p>
+                            </div>
+                        </div>
+                    ) : null}
+
+                    {(authenticated || apiKey) && (
+                        <>
+                            {user && (
+                                <div className="user-info">
+                                    <span className="user-name">
+                                        👤 Welcome, {user.displayName}
+                                    </span>
+                                    <button className="btn-danger" onClick={handleLogout}>
+                                        Logout
+                                    </button>
+                                </div>
+                            )}
+
+                            {error && <div className="error-alert">❌ {error}</div>}
+                            {success && <div className="success-alert">✅ {success}</div>}
+
+                            <div className="card" style={{ marginBottom: '30px' }}>
+                                <h2>🔍 Data Aggregation</h2>
+
+                                <div className="form-group">
+                                    <label>City (Weather Data)</label>
+                                    <input
+                                        type="text"
+                                        value={city}
+                                        onChange={(e) => setCity(e.target.value)}
+                                        placeholder="e.g., London"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Country Code (News)</label>
+                                    <select value={country} onChange={(e) => setCountry(e.target.value)}>
+                                        <option value="us">United States</option>
+                                        <option value="gb">United Kingdom</option>
+                                        <option value="in">India</option>
+                                        <option value="au">Australia</option>
+                                        <option value="ca">Canada</option>
+                                        <option value="fr">France</option>
+                                        <option value="de">Germany</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>News Category</label>
+                                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                                        <option value="general">General</option>
+                                        <option value="health">Health</option>
+                                        <option value="science">Science</option>
+                                        <option value="technology">Technology</option>
+                                        <option value="business">Business</option>
+                                    </select>
+                                </div>
+
+                                <button
+                                    className="btn-primary"
+                                    onClick={submitData}
+                                    disabled={loading}
+                                >
+                                    {loading ? 'Aggregating...' : '🚀 Aggregate Data'}
+                                </button>
+                            </div>
+
+                            {loading && (
+                                <div className="loading">
+                                    <div className="spinner"></div>
+                                    <p>Aggregating data from all APIs...</p>
+                                </div>
+                            )}
+
+                            {data && (
+                                <div className="dashboard">
+                                    {/* COVID-19 Data */}
+                                    <div className="card">
+                                        <h2>🦠 COVID-19 Statistics</h2>
+                                        {data.covidData?.cases ? (
+                                            <>
+                                                <div className="stat">
+                                                    <span className="stat-label">Global Cases:</span>
+                                                    <span className="stat-value">{data.covidData.cases.toLocaleString()}</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Deaths:</span>
+                                                    <span className="stat-value">{data.covidData.deaths.toLocaleString()}</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Recovered:</span>
+                                                    <span className="stat-value">{data.covidData.recovered.toLocaleString()}</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Today's Cases:</span>
+                                                    <span className="stat-value">{data.covidData.todaysCases.toLocaleString()}</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Affected Countries:</span>
+                                                    <span className="stat-value">{data.covidData.affectedCountries}</span>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <p style={{ color: '#999' }}>No COVID data available</p>
+                                        )}
+                                    </div>
+
+                                    {/* Weather Data */}
+                                    <div className="card">
+                                        <h2>🌤️ Weather</h2>
+                                        {data.weatherData?.location ? (
+                                            <>
+                                                <h3>{data.weatherData.location.city}, {data.weatherData.location.country}</h3>
+                                                <div className="stat">
+                                                    <span className="stat-label">Temperature:</span>
+                                                    <span className="stat-value">{data.weatherData.current.temperature}°C</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Feels Like:</span>
+                                                    <span className="stat-value">{data.weatherData.current.feelsLike}°C</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Humidity:</span>
+                                                    <span className="stat-value">{data.weatherData.current.humidity}%</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Wind Speed:</span>
+                                                    <span className="stat-value">{data.weatherData.wind.speed} m/s</span>
+                                                </div>
+                                                <div className="stat">
+                                                    <span className="stat-label">Condition:</span>
+                                                    <span className="stat-value">{data.weatherData.weather.main}</span>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <p style={{ color: '#999' }}>No weather data available</p>
+                                        )}
+                                    </div>
+
+                                    {/* News Data */}
+                                    <div className="card">
+                                        <h2>📰 Top Headlines</h2>
+                                        {data.newsData?.totalArticles ? (
+                                            <>
+                                                <p style={{ marginBottom: '15px', color: '#666' }}>
+                                                    {data.newsData.totalArticles} articles found
+                                                </p>
+                                                <div className="article-list">
+                                                    {data.newsData.articles?.slice(0, 5).map((article, idx) => (
+                                                        <div key={idx} className="article-item">
+                                                            <h4>{article.title}</h4>
+                                                            <p className="article-source">📰 {article.source}</p>
+                                                            <p>{article.description?.substring(0, 100)}...</p>
+                                                            <a href={article.url} target="_blank" rel="noopener noreferrer" className="article-link">
+                                                                Read More →
+                                                            </a>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <p style={{ color: '#999' }}>No news data available</p>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="records-section">
+                                <h2>📋 Recent Aggregations</h2>
+                                {records.length > 0 ? (
+                                    <table className="records-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Date</th>
+                                                <th>Status</th>
+                                                <th>Processing Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {records.map((record) => (
+                                                <tr key={record._id}>
+                                                    <td style={{ fontSize: '0.9em', color: '#666' }}>
+                                                        {record._id.substring(0, 8)}...
+                                                    </td>
+                                                    <td>{new Date(record.timestamp).toLocaleString()}</td>
+                                                    <td>
+                                                        <span className={`status-badge status-${record.status}`}>
+                                                            {record.status.toUpperCase()}
+                                                        </span>
+                                                    </td>
+                                                    <td>{record.processingTime}ms</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                ) : (
+                                    <p style={{ color: '#999', marginTop: '15px' }}>
+                                        No records found. Submit data to see history.
+                                    </p>
+                                )}
+                            </div>
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
